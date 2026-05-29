@@ -175,32 +175,32 @@ export default function Celebration({ onPlayAgain }) {
         </motion.div>
 
         {/* Exact button row matching the image */}
-        <div className="w-full flex items-center justify-between gap-3 mt-6 z-20">
+        <div className="w-full flex flex-row items-center justify-between gap-1.5 xs:gap-2 sm:gap-3 mt-6 z-20">
           
           {/* Button 1: Save Memory 📸 */}
           <button
             onClick={handleSaveMemory}
-            className="flex-1 py-3 bg-white hover:bg-rose-50 text-indigo-950 font-extrabold rounded-2xl border-2 border-rose-200 flex items-center justify-center gap-1.5 shadow-[0_4px_12px_rgba(244,63,94,0.08)] text-xs sm:text-sm cursor-pointer transition-all active:scale-95"
+            className="flex-1 py-2.5 bg-white hover:bg-rose-50 text-indigo-950 font-extrabold rounded-2xl border-2 border-rose-200 flex items-center justify-center gap-1 shadow-[0_4px_12px_rgba(244,63,94,0.08)] text-[10px] xs:text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-all active:scale-95"
           >
-            <Camera className="w-4.5 h-4.5 text-pink-500" />
+            <Camera className="w-3.5 h-3.5 xs:w-4 xs:h-4 text-pink-500 shrink-0" />
             Save Memory
           </button>
 
           {/* Button 2: Share the Love 💖 */}
           <button
             onClick={handleShare}
-            className="flex-[1.2] py-3.5 bg-gradient-to-r from-[#ff4d79] to-[#ff7195] hover:from-[#ff3a6b] hover:to-[#ff5c84] text-white font-extrabold rounded-full border-2 border-white shadow-[0_6px_16px_rgba(225,29,72,0.3)] flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer transition-all active:scale-95 active:shadow-[0_2px_8px_rgba(225,29,72,0.3)]"
+            className="flex-[1.2] py-3 bg-gradient-to-r from-[#ff4d79] to-[#ff7195] hover:from-[#ff3a6b] hover:to-[#ff5c84] text-white font-extrabold rounded-full border-2 border-white shadow-[0_6px_16px_rgba(225,29,72,0.3)] flex items-center justify-center gap-1 text-[10px] xs:text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-all active:scale-95 active:shadow-[0_2px_8px_rgba(225,29,72,0.3)]"
           >
-            <Share2 className="w-4.5 h-4.5" />
+            <Share2 className="w-3.5 h-3.5 xs:w-4 xs:h-4 shrink-0" />
             {copied ? "Copied!" : "Share the Love"}
           </button>
 
           {/* Button 3: Play Again 🔄 */}
           <button
             onClick={onPlayAgain}
-            className="flex-1 py-3 bg-white hover:bg-rose-50 text-indigo-950 font-extrabold rounded-2xl border-2 border-rose-200 flex items-center justify-center gap-1.5 shadow-[0_4px_12px_rgba(244,63,94,0.08)] text-xs sm:text-sm cursor-pointer transition-all active:scale-95"
+            className="flex-1 py-2.5 bg-white hover:bg-rose-50 text-indigo-950 font-extrabold rounded-2xl border-2 border-rose-200 flex items-center justify-center gap-1 shadow-[0_4px_12px_rgba(244,63,94,0.08)] text-[10px] xs:text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-all active:scale-95"
           >
-            <RotateCcw className="w-4.5 h-4.5 text-pink-500" />
+            <RotateCcw className="w-3.5 h-3.5 xs:w-4 xs:h-4 text-pink-500 shrink-0" />
             Play Again
           </button>
         </div>

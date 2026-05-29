@@ -9,7 +9,10 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { city, region, country, device, time, action } = req.body;
+    const { 
+      city, region, country, org, device, time, action,
+      clicks, seconds, battery, network, language, screen 
+    } = req.body;
 
     // ------------------------------------------------------------------
     // 🔑 TELEGRAM CONFIGURATION
@@ -35,13 +38,30 @@ export default async function handler(req, res) {
       else cleanDevice = device.split(')').shift().split('(').pop(); // Extract system details
     }
 
-    // Format cute Telegram Markdown message
-    const message = `🔔 *New Love Link Activity!* 🔔\n\n` +
-                    `💖 *Action:* ${action || 'Opened Link 😳'}\n` +
-                    `📍 *Location:* ${city || 'Unknown City'}, ${region || 'Unknown Region'} (${country || 'Unknown'})\n` +
-                    `📱 *Device:* ${cleanDevice}\n` +
-                    `⏰ *Time:* ${time || new Date().toLocaleString()}\n\n` +
-                    `🔒 _Forever Mode Unlocked!_`;
+    // Format carrier/ISP name by removing ASN code
+    let cleanISP = org || "Unknown ISP";
+    if (org && org.includes(" ")) {
+      cleanISP = org.split(" ").slice(1).join(" ");
+    }
+
+    // Format highly detailed, 100% accurate spy report
+    let message = `🔔 *New Spy Activity Report!* 🔔\n\n` +
+                  `💖 *Action:* ${action || 'Opened Link 😳'}\n`;
+                  
+    if (action && action.includes("YES")) {
+      message += `🎯 *NO Clicks:* ${clicks || 0} times 😹\n` +
+                 `⏱️ *Time Spent:* ${seconds || 0} seconds\n`;
+    }
+    
+    message += `📡 *ISP/Carrier:* ${cleanISP}\n` +
+               `📶 *Network Type:* ${network || 'Unknown'}\n` +
+               `🔋 *Battery:* ${battery || 'Unknown'}\n` +
+               `📱 *Device:* ${cleanDevice}\n` +
+               `📐 *Screen size:* ${screen || 'Unknown'}\n` +
+               `🌐 *Language:* ${language || 'Unknown'}\n` +
+               `📍 *IP Location:* ${city || 'Unknown'}, ${region || ''} (${country || 'Unknown'})\n` +
+               `⏰ *Time:* ${time || new Date().toLocaleString()}\n\n` +
+               `🔒 _Forever Mode Unlocked!_`;
 
     // Make secure HTTP request to Telegram Bot API
     const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {

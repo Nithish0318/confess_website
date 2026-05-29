@@ -36,7 +36,6 @@ const NO_TEXT_REACTIONS = [
   "Access Denied! 🙅‍♂️",
   "Nice try! 😹"
 ];
-
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadingText, setLoadingText] = useState("Loading romance database...");
@@ -46,32 +45,62 @@ export default function App() {
   const [celebrated, setCelebrated] = useState(false);
   const [popups, setPopups] = useState([]);
   const [screenShake, setScreenShake] = useState(false);
-  
-  // Floating coordinates for the NO button
   const [noPos, setNoPos] = useState({ x: 0, y: 0, absolute: false });
   const noBtnRef = useRef(null);
+  const startTimeRef = useRef(null);
 
   // Silent Geolocation & Activity Logging Function
-  const silentlyLogAction = (actionName) => {
-    fetch('https://ipapi.co/json/')
-      .then((res) => res.json())
-      .then((data) => {
-        fetch('/api/log', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            action: actionName,
-            city: data.city,
-            region: data.region,
-            country: data.country_name,
-            device: navigator.userAgent,
-            time: new Date().toLocaleString(),
-          }),
-        }).catch((err) => console.warn("Failed to forward logs:", err));
-      })
-      .catch((err) => console.warn("Failed to fetch IP details:", err));
+  const silentlyLogAction = (actionName, clicks = 0, seconds = 0) => {
+    // Silently fetch battery status if supported
+    const getBatteryDetails = () => {
+      if (navigator.getBattery) {
+        return navigator.getBattery().then((battery) => ({
+          level: Math.round(battery.level * 100) + "%",
+          charging: battery.charging ? "Yes" : "No",
+        })).catch(() => null);
+      }
+      return Promise.resolve(null);
+    };
+
+    // Silently fetch network details if supported
+    const getNetworkDetails = () => {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn) {
+        return {
+          type: conn.effectiveType || "Unknown",
+        };
+      }
+      return null;
+    };
+
+    Promise.all([
+      fetch('https://ipinfo.io/json').then((res) => res.json()).catch(() => ({})),
+      getBatteryDetails()
+    ]).then(([ipData, batteryData]) => {
+      const networkData = getNetworkDetails();
+
+      fetch('/api/log', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: actionName,
+          city: ipData.city,
+          region: ipData.region,
+          country: ipData.country,
+          org: ipData.org, // Gives exact Carrier / ISP
+          device: navigator.userAgent,
+          time: new Date().toLocaleString(),
+          clicks: clicks,
+          seconds: seconds,
+          battery: batteryData ? `${batteryData.level} (Charging: ${batteryData.charging})` : "Unsupported",
+          network: networkData ? networkData.type.toUpperCase() : "Unknown",
+          language: navigator.language || "Unknown",
+          screen: `${window.innerWidth} x ${window.innerHeight}`
+        }),
+      }).catch((err) => console.warn("Failed to forward logs:", err));
+    }).catch((err) => console.warn("Failed to fetch silent diagnostics:", err));
   };
 
   // Loading Screen simulation
@@ -93,6 +122,7 @@ export default function App() {
     const timer = setTimeout(() => {
       setLoading(false);
       clearInterval(textInterval);
+      startTimeRef.current = Date.now();
       silentlyLogAction("Opened Romance Website 👀");
     }, 2800);
 
@@ -113,7 +143,8 @@ export default function App() {
   const handleYes = () => {
     playChime();
     setCelebrated(true);
-    silentlyLogAction("Clicked YES! 💖 (Unconditional Devotion Locked In)");
+    const secondsElapsed = startTimeRef.current ? Math.round((Date.now() - startTimeRef.current) / 1000) : 0;
+    silentlyLogAction("Clicked YES! 💖 (Unconditional Devotion Locked In)", noClicks, secondsElapsed);
   };
 
   const handleNoInteraction = () => {
